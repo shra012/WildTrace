@@ -86,7 +86,7 @@ export interface CatalogItem {
   thumbnail_url: string;
   trajectory_url: string;
   /** Backend extra: where the trajectory came from. */
-  source?: "gold" | "generated" | "studio";
+  source?: "gold" | "generated" | "studio" | "example";
 }
 
 export interface Health {

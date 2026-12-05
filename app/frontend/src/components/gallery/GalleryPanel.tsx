@@ -21,6 +21,7 @@ const SOURCE_TONE: Record<string, string> = {
   gold: "badge-warning",
   generated: "badge-secondary",
   studio: "badge-info",
+  example: "badge-accent",
 };
 
 export default function GalleryPanel() {

@@ -29,6 +29,13 @@ def _stroke_count(path: Path) -> int:
         return 0
 
 
+def _title(path: Path) -> str | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("title")
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
 @lru_cache(maxsize=1)
 def _base_index() -> list[dict[str, Any]]:
     """Gold and generated trajectories (static for the life of the server)."""
@@ -46,6 +53,8 @@ def _base_index() -> list[dict[str, Any]]:
     items: dict[str, dict[str, Any]] = {}
     sources = [
         ("gold", settings.ISAAC_ROOT / "data" / "act_test"),
+        # Committed examples: the paper faces and the Studio portrait examples (title in each file).
+        ("example", settings.ISAAC_ROOT / "inputs" / "trajectories"),
         ("generated", settings.REPO_ROOT / "outputs" / "trajectories"),
     ]
     for source, root in sources:
@@ -57,7 +66,7 @@ def _base_index() -> list[dict[str, Any]]:
             items[sample_id] = {
                 "sample_id": sample_id,
                 "category": path.parent.name,
-                "subcategory": meta.get("subcategory"),
+                "subcategory": meta.get("subcategory") or (_title(path) if source == "example" else None),
                 "angle": meta.get("angle_bucket"),
                 "score": meta.get("diagram_validation_score"),
                 "source": source,
@@ -113,8 +122,8 @@ def listing(category: str | None, limit: int) -> list[dict[str, Any]]:
     items = all_items()
     if category:
         items = [i for i in items if i["category"].lower() == category.lower()]
-    # Studio drawings first, then the validated gold set, then the rest.
-    order = {"studio": 0, "gold": 1, "generated": 2}
+    # Studio drawings first, then the validated gold set, the committed examples, then the rest.
+    order = {"studio": 0, "gold": 1, "example": 2, "generated": 3}
     items.sort(key=lambda i: (order[i["source"]], i["category"], i["sample_id"]))
     return [as_api(i) for i in items[:limit]]
 

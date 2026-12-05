@@ -122,6 +122,15 @@ def test_catalog_lists_gold_first(client):
     assert svg.status_code == 200 and svg.text.startswith("<svg")
 
 
+def test_catalog_lists_face_examples(client):
+    items = client.get("/api/catalog?category=Face&limit=100").json()
+    examples = {i["sample_id"]: i for i in items if i["source"] == "example"}
+    assert "studio_example1_simplified" in examples
+    assert examples["studio_example7"]["subcategory"].startswith("Studio example 7")
+    svg = client.get(examples["studio_example7"]["thumbnail_url"])
+    assert svg.status_code == 200 and svg.text.startswith("<svg")
+
+
 def test_face_choice_parsing():
     sys.path.insert(0, str(REPO_ROOT / "app" / "backend"))
     from wildtrace_app import chat
